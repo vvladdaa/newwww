@@ -1,0 +1,189 @@
+#include <iostream>
+#include <stdexcept>
+
+template <typename T>
+class List {
+private:
+struct Node {
+T data;
+Node* next;
+Node(const T& val) : data(val), next(nullptr) {}
+};
+
+Node* head;
+int   size;
+
+public:
+List() : head(nullptr), size(0) {}
+
+List(const List& other) : head(nullptr), size(0) {
+    Node* cur = other.head;
+    while (cur) {
+        pushBack(cur->data);
+        cur = cur->next;
+    }
+}
+
+List& operator=(const List& other) {
+    if (this != &other) {
+        clear();
+        Node* cur = other.head;
+        while (cur) {
+            pushBack(cur->data);
+            cur = cur->next;
+        }
+    }
+    return *this;
+}
+
+~List() { clear(); }
+
+void pushBack(const T& val) {
+    Node* newNode = new Node(val);
+    if (!head) {
+        head = newNode;
+    } else {
+        Node* cur = head;
+        while (cur->next) cur = cur->next;
+        cur->next = newNode;
+    }
+    ++size;
+}
+
+void pushFront(const T& val) {
+    Node* newNode = new Node(val);
+    newNode->next = head;
+    head = newNode;
+    ++size;
+}
+
+void popFront() {
+    if (!head) throw std::underflow_error("List is empty");
+    Node* toDelete = head;
+    head = head->next;
+    delete toDelete;
+    --size;
+}
+
+void popBack() {
+    if (!head) throw std::underflow_error("List is empty");
+    if (!head->next) {
+        delete head;
+        head = nullptr;
+    } else {
+        Node* cur = head;
+        while (cur->next->next) cur = cur->next;
+        delete cur->next;
+        cur->next = nullptr;
+    }
+    --size;
+}
+
+void removeAt(int index) {
+    if (index < 0 || index >= size)
+        throw std::out_of_range("Index out of range");
+    if (index == 0) { popFront(); return; }
+    Node* cur = head;
+    for (int i = 0; i < index - 1; ++i) cur = cur->next;
+    Node* toDelete = cur->next;
+    cur->next = toDelete->next;
+    delete toDelete;
+    --size;
+}
+
+void clear() {
+    while (head) popFront();
+}
+
+T& operator[](int index) {
+    if (index < 0 || index >= size)
+        throw std::out_of_range("Index out of range");
+    Node* cur = head;
+    for (int i = 0; i < index; ++i) cur = cur->next;
+    return cur->data;
+}
+
+const T& operator[](int index) const {
+    if (index < 0 || index >= size)
+        throw std::out_of_range("Index out of range");
+    Node* cur = head;
+    for (int i = 0; i < index; ++i) cur = cur->next;
+    return cur->data;
+}
+
+int getSize() const { return size; }
+bool isEmpty() const { return size == 0; }
+
+};
+
+class Point {
+public:
+double x, y;
+
+Point() : x(0), y(0) {}
+Point(double x, double y) : x(x), y(y) {}
+
+void print() const {
+    std::cout << "(" << x << ", " << y << ")";
+}
+
+};
+
+class Vector {
+private:
+int size;
+List<Point> points;
+
+public:
+Vector() : size(0) {}
+Vector(const Point& p) : size(0) {
+    addBack(p);
+}
+
+Vector(const Point arr[], int n) : size(0) {
+    for (int i = 0; i < n; ++i)
+        addBack(arr[i]);
+}
+
+Vector(const Vector& other) : size(other.size), points(other.points) {}
+
+void addBack(const Point& p) {
+    points.pushBack(p);
+    ++size;
+}
+
+void addFront(const Point& p) {
+    points.pushFront(p);
+    ++size;
+}
+
+void removeFront() {
+    if (size == 0) { std::cerr << "Vector is empty.\n"; return; }
+    points.popFront();
+    --size;
+}
+
+void removeBack() {
+    if (size == 0) { std::cerr << "Vector is empty.\n"; return; }
+    points.popBack();
+    --size;
+}
+
+void removeAt(int index) {
+    if (index < 0 || index >= size) { std::cerr << "Invalid index.\n"; return; }
+    points.removeAt(index);
+    --size;
+}
+
+void Print() const {
+    std::cout << "Vector [" << size << " points]:\n";
+    for (int i = 0; i < size; ++i) {
+        std::cout << "  [" << i << "] ";
+        points[i].print();
+        std::cout << "\n";
+    }
+}
+
+int getSize() const { return size; }
+
+};
